@@ -123,7 +123,7 @@ serial-monitor: ## Open serial monitor  (make serial-monitor PORT=/dev/ttyUSB0 B
 
 help: ## Show this help
 	@echo ""
-	@echo "\033[1mROS2 Docker 開発環境\033[0m"
+	@echo "\033[1mROS2 Humble Docker Development Environment\033[0m"
 	@echo ""
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2}'
