@@ -1,143 +1,130 @@
-# Ubuntu / Linux セットアップガイド
+# Ubuntu セットアップガイド
 
-ROS2 Docker 開発環境を Ubuntu / Linux で使用するための詳細セットアップガイドです。
-
-## システム要件
-
-- Ubuntu 20.04 LTS 以降（22.04 推奨）
-- RAM: 8GB 以上（16GB 推奨）
-- ストレージ: 30GB 以上の空き容量
-- CPU: 仮想化サポート（通常のx86_64 PCで問題なし）
+ROS2 Humble Docker ワークスペースを Ubuntu (Linux) で動かすための詳細手順書です．
 
 ---
 
-## 1. Docker のインストール
+## 目次
 
-### 既存の古いバージョンを削除
+1. [システム要件](#1-システム要件)
+2. [Docker のインストール](#2-docker-のインストール)
+3. [初回セットアップ](#3-初回セットアップ)
+4. [GUI ツール（RViz2 / Gazebo）](#4-gui-ツールrviz2--gazebo)
+5. [colcon ビルド](#5-colcon-ビルド)
+6. [rosbag2](#6-rosbag2)
+7. [CAN 通信](#7-can-通信)
+8. [シリアル通信](#8-シリアル通信)
+9. [ジョイスティック](#9-ジョイスティック)
+10. [GPU サポート（任意）](#10-gpu-サポート任意)
+
+---
+
+## 1. システム要件
+
+| 項目 | 要件 |
+|---|---|
+| OS | Ubuntu 20.04 / 22.04 推奨（他の Linux ディストリビューションでも動作可） |
+| RAM | 8 GB 以上（RViz2/Gazebo 使用時は 16 GB 推奨） |
+| ストレージ | 空き 30 GB 以上 |
+| その他 | Docker 20.10 以上，docker compose v2 以上 |
+
+---
+
+## 2. Docker のインストール
 
 ```bash
-sudo apt-get remove docker docker-engine docker.io containerd runc
-```
+# 古いバージョンを削除（あれば）
+sudo apt remove docker docker-engine docker.io containerd runc
 
-### Docker 公式リポジトリを追加
+# 必要パッケージをインストール
+sudo apt update
+sudo apt install -y ca-certificates curl gnupg
 
-```bash
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl gnupg lsb-release
-
-sudo mkdir -p /etc/apt/keyrings
+# Docker の公式 GPG キーを追加
+sudo install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg | \
-    sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+  sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
 
+# リポジトリを追加
 echo \
   "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
   https://download.docker.com/linux/ubuntu \
-  $(lsb_release -cs) stable" | \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
   sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-```
 
-### Docker Engine をインストール
+# Docker Engine・Compose をインストール
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 
-```bash
-sudo apt-get update
-sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
-```
-
-### sudo なしで Docker を使用できるようにする
-
-```bash
+# 現在のユーザーを docker グループに追加（sudo なしで使えるようにする）
 sudo usermod -aG docker $USER
-newgrp docker  # 再ログインと同等
+
+# 変更を反映（ログアウト・ログインが必要）
+newgrp docker
 ```
 
 ### 動作確認
 
 ```bash
-docker --version
+docker version
 docker compose version
 docker run hello-world
 ```
 
 ---
 
-## 2. リポジトリのセットアップ
+## 3. 初回セットアップ
 
 ```bash
-git clone <repository-url> ros2_docker_ws
+# リポジトリのクローン
+git clone <リポジトリURL>
 cd ros2_docker_ws
-```
 
----
-
-## 3. 初期セットアップ
-
-### Docker イメージのビルド
-
-```bash
+# イメージをビルド（数分かかります）
 make build
-```
 
-初回ビルドは 5〜15 分程度かかります（ROS2 パッケージのダウンロードを含む）。
-
-### コンテナの起動
-
-```bash
+# コンテナを起動
 make up
 ```
 
-### シェルで入る
-
-```bash
-make shell
-```
-
-コンテナ内では ROS2 Humble の環境が自動的にセットアップされています：
-
-```bash
-ros2 --version  # ros2 CLI の確認
-ros2 topic list # トピック一覧（rosbridge 等が起動していれば表示される）
-```
-
 ---
 
-## 4. GUI アプリケーション（X11 フォワーディング）
+## 4. GUI ツール（RViz2 / Gazebo）
 
-RViz2 や Gazebo などの GUI ツールを使用するには X11 フォワーディングが必要です。
+Linux ホストでは X11 転送によりコンテナ内の GUI アプリをホストの画面に表示できます．
 
-### X サーバーへのアクセス許可
+### 仕組み
+
+`make up` 実行時に `xhost +local:docker` が自動実行され，Docker コンテナからホストの X サーバーへの接続が許可されます．
+
+### 起動
 
 ```bash
-xhost +local:docker
+make rviz2    # RViz2 を起動
+make gazebo   # Gazebo を起動
 ```
 
-`make up` コマンドは自動的にこのコマンドを実行します。
-
-### RViz2 の起動
+### コンテナ内から直接起動する場合
 
 ```bash
-make rviz2
-```
-
-### Gazebo の起動
-
-```bash
-make gazebo
-```
-
-### トラブルシューティング: GUI が表示されない
-
-```bash
-# DISPLAY 変数を確認
-echo $DISPLAY
-
-# X11 ソケットを確認
-ls -la /tmp/.X11-unix/
-
-# コンテナ内から確認
 make shell
-# コンテナ内:
-echo $DISPLAY
-xclock  # X11 テスト用のシンプルなアプリ
+
+source /opt/ros/humble/setup.bash
+rviz2
+```
+
+### 表示されない場合のトラブルシューティング
+
+```bash
+# DISPLAY の確認
+echo $DISPLAY   # → :0 や :1 などが表示されること
+
+# xhost の設定確認
+xhost
+
+# 手動で許可する場合
+xhost +local:docker
 ```
 
 ---
@@ -146,7 +133,7 @@ xclock  # X11 テスト用のシンプルなアプリ
 
 ### パッケージのビルド
 
-`ros2_ws/src/` にパッケージを配置した後：
+`ros2_ws/src/` にパッケージを配置した後:
 
 ```bash
 # 依存パッケージのインストール
@@ -159,12 +146,22 @@ make colcon-build
 make colcon-build-pkg PKG=my_package
 ```
 
-ビルド後、`ros2_ws/install/` に成果物が生成されます。次回コンテナ起動時に自動でソースされます。
+ビルド後，`ros2_ws/install/` に成果物が生成されます．次回コンテナ起動時に自動でソースされます．
 
 ### ビルドのクリーン
 
 ```bash
 make colcon-clean
+```
+
+### コンテナ内での操作
+
+```bash
+make shell
+
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+colcon build --symlink-install --packages-select my_pkg
 ```
 
 ---
@@ -178,11 +175,11 @@ make colcon-clean
 make bag-record
 
 # 特定トピックを記録
-make bag-record TOPICS="/topic1 /topic2 /topic3"
+make bag-record TOPICS="/topic1 /topic2"
 ```
 
-記録されたバッグは `bags/` ディレクトリにディレクトリ形式（`<name>/`）で保存されます。  
-中に `.db3`（SQLite3）または `.mcap` ファイルと `metadata.yaml` が含まれます。
+記録されたバッグは `bags/` ディレクトリにディレクトリ形式（`<name>/`）で保存されます．  
+中に `.db3`（SQLite3）または `.mcap` ファイルと `metadata.yaml` が含まれます．
 
 ### バッグの再生
 
@@ -203,11 +200,10 @@ make bag-play BAG=my_bag_2024_01_01 RATE=0.5
 make bag-info BAG=my_bag_2024_01_01
 ```
 
-### コンテナ内での直接操作
+### コンテナ内での操作
 
 ```bash
 make shell
-# コンテナ内:
 cd ~/bags
 
 # MCAP 形式で記録（推奨：高速・圧縮対応）
@@ -224,35 +220,56 @@ ros2 bag convert -i my_old_bag -o my_new_bag --storage-id mcap
 
 ## 7. CAN 通信
 
-### カーネルモジュールのロード
+SocketCAN ベースの CAN インターフェース（`can0` など）を使用します．  
+`network_mode: host` と `privileged: true` により，ホストの CAN インターフェースをコンテナ内から直接操作できます．
+
+> **Windows では非対応**: SocketCAN は Linux カーネルの機能のため，Windows 環境では使用できません．
+
+### ホスト側の事前準備
+
+USB-CAN アダプタを接続後，**ホスト側**でカーネルモジュールをロードします．
 
 ```bash
+# SocketCAN モジュールの読み込み（初回 or 再起動後）
 sudo modprobe can
 sudo modprobe can_raw
-sudo modprobe vcan       # 仮想 CAN（実機がない場合のテスト用）
-```
+sudo modprobe vcan   # 仮想 CAN（実機がない場合のテスト用）
 
-永続化する場合（再起動後も有効）：
-
-```bash
+# 永続化する場合（再起動後も有効）
 echo "can" | sudo tee -a /etc/modules
 echo "can_raw" | sudo tee -a /etc/modules
 ```
 
-### 物理 CAN インターフェースのセットアップ
+### CAN インターフェースの起動・停止
 
 ```bash
-# CAN インターフェースを有効化（USB-CAN アダプタ等）
+# can0 を 500kbps で起動
 make can-up IFACE=can0 BITRATE=500000
 
-# CAN フレームのモニタリング
+# 他のビットレート例
+make can-up IFACE=can0 BITRATE=1000000   # 1Mbps
+make can-up IFACE=can0 BITRATE=250000    # 250kbps
+
+# 停止
+make can-down IFACE=can0
+
+# 状態確認（エラーカウント等も表示）
+make can-status
+```
+
+### フレームの送受信確認
+
+```bash
+# 受信フレームをすべて表示（Ctrl+C で停止）
 make can-dump IFACE=can0
 
-# CAN フレームの送信
-make can-send IFACE=can0 ID=123 DATA=11.22.33.44.55.66.77.88
+# フレームを1回送信（ID=0x123，データ=0x11.0x22.0x33）
+make can-send IFACE=can0 ID=123 DATA=11.22.33
 
-# インターフェースを無効化
-make can-down IFACE=can0
+# コンテナ内で直接操作する場合
+make shell
+candump can0                   # 受信ダンプ
+cansend can0 123#DEADBEEF      # 送信
 ```
 
 ### 仮想 CAN インターフェースでのテスト
@@ -266,46 +283,43 @@ sudo ip link set up vcan0
 make can-dump IFACE=vcan0
 ```
 
-### CAN インターフェースの状態確認
-
-```bash
-make can-status
-```
-
 ---
 
 ## 8. シリアル通信
 
+`docker-compose.yml` では `/dev:/dev` でホストの全デバイスをコンテナに共有しています．  
+追加の設定は不要で，ホストに接続した USB シリアルデバイス（`/dev/ttyUSB0`，`/dev/ttyACM0` 等）はそのままコンテナ内から使用できます．
+
+> コンテナ内ユーザー `ros` は `dialout` グループに所属しているため，`sudo` なしでシリアルデバイスにアクセスできます．
+
 ### デバイスの確認
 
-USB シリアルデバイス（CH340, FTDI, Arduino 等）を接続後：
-
 ```bash
+# 接続中のシリアルデバイス一覧
 make serial-list
-# /dev/ttyUSB0, /dev/ttyACM0 等が表示される
+# → /dev/ttyUSB0, /dev/ttyACM0 等が表示される
 ```
 
-### シリアルモニター
+### シリアルモニタ（minicom）
 
 ```bash
 make serial-monitor PORT=/dev/ttyUSB0 BAUD=115200
 ```
 
-minicom 操作：
+minicom 操作:
+- `Ctrl+A` → `Z`: ヘルプ
 - `Ctrl+A` → `X`: 終了
-- `Ctrl+A` → `W`: 折り返し切り替え
 
-### udev ルールの設定（デバイスを固定名にする）
+### デバイス名の固定（udev ルール）
+
+USB ポートを差し替えるたびにデバイス名が変わる場合は，udev ルールで固定できます．
 
 ```bash
 # デバイス属性を確認
 udevadm info -a -n /dev/ttyUSB0 | grep -E "ATTRS{idVendor}|ATTRS{idProduct}|ATTRS{serial}"
-
-# udev ルールを作成
-sudo nano /etc/udev/rules.d/99-serial.rules
 ```
 
-例（CH340 デバイスを `/dev/tty_robot` に固定）：
+`/etc/udev/rules.d/99-usb-serial.rules` に登録します．
 
 ```
 SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="tty_robot"
@@ -320,86 +334,71 @@ sudo udevadm trigger
 
 ## 9. ジョイスティック
 
-USB ジョイスティックを接続すると、`entrypoint.sh` が自動的に `/dev/input/js*` の権限を設定します。
+`docker-compose.yml` では `/dev:/dev` でホストの全デバイスを共有しているため，ジョイスティックを接続するだけでコンテナ内から `/dev/input/js*` として認識されます．  
+コンテナ起動時に `entrypoint.sh` がデバイスの GID を `ros` ユーザへ自動付与するため，追加の権限設定は不要です．
+
+### 接続確認
+
+```bash
+# ホスト側でデバイスを確認
+ls -l /dev/input/js*
+# → /dev/input/js0 等が表示されること
+
+# コンテナ内でも同様に確認
+make shell
+ls -l /dev/input/js*
+```
+
+### joy ノードの起動
 
 ```bash
 # joy_node を起動
 make joy
+```
 
-# 別ターミナルでトピックを確認
+別ターミナルでトピックを確認します．
+
+```bash
 make shell-new
 # コンテナ内:
 ros2 topic echo /joy
 ```
 
----
+### 複数のジョイスティックが接続されている場合
 
-## 10. GPU サポート（オプション）
-
-NVIDIA GPU を持つ場合、Gazebo のレンダリングを GPU で高速化できます。
+`js0`，`js1` のどちらが目的のデバイスかわからない場合はコンテナ内で確認できます．
 
 ```bash
-# nvidia-container-toolkit のインストール
-distribution=$(. /etc/os-release;echo $ID$VERSION_ID)
+make shell
+ls -l /dev/input/js*
+```
+
+---
+
+## 10. GPU サポート（任意）
+
+NVIDIA GPU を使う場合は `docker/docker-compose.yml` の `deploy` セクションをアンコメントしてください．
+
+```yaml
+deploy:
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          count: 1
+          capabilities: [gpu]
+```
+
+事前に `nvidia-container-toolkit` のインストールが必要です．
+
+```bash
+distribution=$(. /etc/os-release; echo $ID$VERSION_ID)
 curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | \
     sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
 curl -s -L https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | \
     sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
     sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
-sudo apt-get update && sudo apt-get install -y nvidia-container-toolkit
+sudo apt update && sudo apt install -y nvidia-container-toolkit
 sudo nvidia-ctk runtime configure --runtime=docker
 sudo systemctl restart docker
-```
-
-`docker/docker-compose.yml` に以下を追加：
-
-```yaml
-services:
-  ros2:
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
-```
-
----
-
-## よくある問題
-
-### `make: docker: コマンドが見つかりません`
-
-Docker がインストールされていないか、PATH が通っていません。Docker のインストールを確認してください。
-
-### `permission denied while trying to connect to the Docker daemon`
-
-```bash
-sudo usermod -aG docker $USER
-# ログアウト・再ログイン後に再試行
-```
-
-### RViz2 が起動しない（`cannot open display`）
-
-```bash
-xhost +local:docker
-export DISPLAY=:0
-make up  # コンテナを再起動
-```
-
-### colcon build が失敗する
-
-```bash
-# 依存関係のインストールを先に行う
-make rosdep-install
-make colcon-build
-```
-
-### `ROS_DOMAIN_ID` を変更したい
-
-`docker/docker-compose.yml` の環境変数を編集するか、起動前に設定：
-
-```bash
-ROS_DOMAIN_ID=42 make up
 ```
