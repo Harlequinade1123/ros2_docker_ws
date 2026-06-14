@@ -15,8 +15,8 @@ services:
     volumes:
       - ../ros2_ws:/home/ros/ros2_ws
       - ../bags:/home/ros/bags
-      # Joystick via usbipd-win (attach before starting container)
-      - /dev/input:/dev/input
+      # Joystick via usbipd-win (uncomment after attaching device):
+      # - /dev/input:/dev/input
       # Uncomment after attaching serial device via usbipd-win:
       # - /dev/ttyUSB0:/dev/ttyUSB0
       # - /dev/ttyACM0:/dev/ttyACM0

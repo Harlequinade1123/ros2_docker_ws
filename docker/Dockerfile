@@ -85,7 +85,7 @@ RUN echo "" >> /home/ros/.bashrc \
     && echo "source /opt/ros/humble/setup.bash" >> /home/ros/.bashrc \
     && echo "if [ -f ~/ros2_ws/install/setup.bash ]; then source ~/ros2_ws/install/setup.bash; fi" >> /home/ros/.bashrc \
     && echo "" >> /home/ros/.bashrc \
-    && echo "export ROS_DOMAIN_ID=0" >> /home/ros/.bashrc \
+    && echo 'export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}' >> /home/ros/.bashrc \
     && echo "export RCUTILS_COLORIZED_OUTPUT=1" >> /home/ros/.bashrc \
     && echo "" >> /home/ros/.bashrc \
     && echo "# Aliases" >> /home/ros/.bashrc \
@@ -93,8 +93,8 @@ RUN echo "" >> /home/ros/.bashrc \
     && echo "alias bag-record='ros2 bag record'" >> /home/ros/.bashrc \
     && echo "alias bag-play='ros2 bag play'" >> /home/ros/.bashrc \
     && echo "alias bag-info='ros2 bag info'" >> /home/ros/.bashrc \
-    && echo "alias candump='candump'" >> /home/ros/.bashrc \
-    && echo "alias cansend='cansend'" >> /home/ros/.bashrc
+    && echo "alias candump='sudo candump'" >> /home/ros/.bashrc \
+    && echo "alias cansend='sudo cansend'" >> /home/ros/.bashrc
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
