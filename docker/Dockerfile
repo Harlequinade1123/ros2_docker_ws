@@ -73,7 +73,7 @@ RUN rosdep update
 # Create ros user with necessary groups
 RUN useradd -m -s /bin/bash ros \
     && echo "ros ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers \
-    && usermod -aG dialout,plugdev,input ros
+    && usermod -aG dialout,plugdev ros
 
 # Create workspace directories
 RUN mkdir -p /home/ros/ros2_ws/src \
