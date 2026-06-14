@@ -1,3 +1,5 @@
+**日本語** | [English](ubuntu-setup.en.md)
+
 # Ubuntu セットアップガイド
 
 ROS2 Humble Docker ワークスペースを Ubuntu (Linux) で動かすための詳細手順書です．
@@ -243,11 +245,11 @@ echo "can_raw" | sudo tee -a /etc/modules
 ### CAN インターフェースの起動・停止
 
 ```bash
-# can0 を 500kbps で起動
-make can-up IFACE=can0 BITRATE=500000
+# can0 を 1Mbps で起動（デフォルト）
+make can-up
 
-# 他のビットレート例
-make can-up IFACE=can0 BITRATE=1000000   # 1Mbps
+# ビットレートを指定する場合
+make can-up IFACE=can0 BITRATE=500000    # 500kbps
 make can-up IFACE=can0 BITRATE=250000    # 250kbps
 
 # 停止
@@ -352,8 +354,11 @@ ls -l /dev/input/js*
 ### joy ノードの起動
 
 ```bash
-# joy_node を起動
+# デフォルト（/dev/input/js0）
 make joy
+
+# デバイスを指定する場合
+make joy JS_DEV=/dev/input/js1
 ```
 
 別ターミナルでトピックを確認します．
