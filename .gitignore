@@ -10,7 +10,7 @@ log/
 # rosbag2 files
 *.db3
 *.mcap
-bags/*.yaml
+bags/*/
 
 # Python artifacts
 __pycache__/
