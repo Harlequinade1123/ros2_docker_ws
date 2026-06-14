@@ -29,7 +29,9 @@ ros2_docker_ws/
 │   └── entrypoint.sh              ← 起動時にジョイスティック GID 付与・setup.bash を自動 source
 ├── docs/
 │   ├── ubuntu-setup.md            ← Ubuntu 詳細ガイド（CAN・シリアル・GUI 等）
-│   └── windows-setup.md           ← Windows 詳細ガイド（usbipd・VcXsrv 等）
+│   ├── ubuntu-setup.en.md         ← Ubuntu setup guide (English)
+│   ├── windows-setup.md           ← Windows 詳細ガイド（usbipd・VcXsrv 等）
+│   └── windows-setup.en.md        ← Windows setup guide (English)
 ├── Makefile                       ← Ubuntu / Linux 用コマンド集
 ├── run.ps1                        ← Windows PowerShell 用コマンド集
 ├── .gitattributes                 ← 改行コード設定（.sh/Makefile=LF，.ps1=CRLF）
