@@ -1,15 +1,15 @@
 #!/bin/bash
 set -e
 
-# Dynamically assign host joystick GID to the ros user
-if ls /dev/input/js* 1>/dev/null 2>&1; then
-    FIRST_JS=$(ls /dev/input/js* | head -n1)
-    HOST_GID=$(stat -c '%g' "$FIRST_JS")
-    if ! getent group "$HOST_GID" > /dev/null 2>&1; then
-        groupadd -g "$HOST_GID" input_host
+# Dynamically assign host joystick GIDs to the ros user
+for JS in /dev/input/js*; do
+    [ -c "$JS" ] || continue
+    JS_GID=$(stat -c '%g' "$JS")
+    if ! getent group "$JS_GID" > /dev/null 2>&1; then
+        groupadd -g "$JS_GID" input_host
     fi
-    usermod -aG "$HOST_GID" ros
-fi
+    usermod -aG "$JS_GID" ros
+done
 
 source /opt/ros/humble/setup.bash
 

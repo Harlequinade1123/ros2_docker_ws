@@ -24,6 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     can-utils \
     iproute2 \
     libsocketcan-dev \
+    libsocketcan2 \
     python3-serial \
     minicom \
     setserial \
