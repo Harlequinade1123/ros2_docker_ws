@@ -20,3 +20,11 @@ services:
     privileged: true
     stdin_open: true
     tty: true
+    # Uncomment for NVIDIA GPU support (requires nvidia-container-toolkit on host):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
