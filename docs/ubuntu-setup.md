@@ -96,7 +96,7 @@ Linux ホストでは X11 転送によりコンテナ内の GUI アプリをホ�
 
 ### 仕組み
 
-`make up` 実行時に `xhost +local:docker` が自動実行され，Docker コンテナからホストの X サーバーへの接続が許可されます．
+`make up` 実行時に `xhost +local:docker` が自動実行され，Docker コンテナからホストの X サーバーへの接続が許可されます．`make down` 実行時には `xhost -local:docker` で権限が自動的に取り消されます．
 
 ### 起動
 
@@ -171,7 +171,7 @@ colcon build --symlink-install --packages-select my_pkg
 ### トピックの記録
 
 ```bash
-# 全トピックを記録（~/bags/ 以下に保存）
+# 全トピックを記録（プロジェクトの bags/ ディレクトリに保存）
 make bag-record
 
 # 特定トピックを記録
@@ -268,8 +268,8 @@ make can-send IFACE=can0 ID=123 DATA=11.22.33
 
 # コンテナ内で直接操作する場合
 make shell
-candump can0                   # 受信ダンプ
-cansend can0 123#DEADBEEF      # 送信
+sudo candump can0                   # 受信ダンプ
+sudo cansend can0 123#DEADBEEF      # 送信
 ```
 
 ### 仮想 CAN インターフェースでのテスト

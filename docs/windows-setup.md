@@ -357,16 +357,24 @@ usbipd bind --busid <BUSID>    # 初回のみ
 usbipd attach --wsl --busid <BUSID>
 ```
 
-### 10-2. docker-compose.windows.yml の確認
+### 10-2. docker-compose.windows.yml の有効化
 
-`docker/docker-compose.windows.yml` に以下のボリュームマウントが含まれていることを確認します（デフォルトで有効）．
+`docker/docker-compose.windows.yml` の `/dev/input` 行をアンコメントします（デフォルトはコメントアウト）．
 
 ```yaml
 volumes:
-  - /dev/input:/dev/input    # ジョイスティック (usbipd-win アタッチ後)
+  # Joystick via usbipd-win (uncomment after attaching device):
+  - /dev/input:/dev/input
 ```
 
-> `/dev/input` が WSL2 上に存在しない場合（ジョイスティック未接続時）はこの行をコメントアウトしてコンテナを起動してください．
+その後，コンテナを再起動して設定を反映させます．
+
+```powershell
+# 実行場所: PowerShell（リポジトリのルートディレクトリで実行）
+
+.\run.ps1 down
+.\run.ps1 up
+```
 
 ### 10-3. joy ノードの起動
 

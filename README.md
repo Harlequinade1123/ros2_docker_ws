@@ -32,6 +32,7 @@ ros2_docker_ws/
 │   └── windows-setup.md           ← Windows 詳細ガイド（usbipd・VcXsrv 等）
 ├── Makefile                       ← Ubuntu / Linux 用コマンド集
 ├── run.ps1                        ← Windows PowerShell 用コマンド集
+├── .gitattributes                 ← 改行コード設定（.sh/Makefile=LF，.ps1=CRLF）
 └── .gitignore
 ```
 
