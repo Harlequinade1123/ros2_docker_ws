@@ -1,0 +1,34 @@
+# Colcon build artifacts
+build/
+install/
+log/
+.colcon/
+
+# Source packages cloned by vcstool
+# ros2_ws/src/*/
+
+# rosbag2 files
+*.db3
+*.mcap
+bags/*.yaml
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Editor configs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Claude Code
+.claude/
+
+# npm
+node_modules/
+package.json
+package-lock.json
